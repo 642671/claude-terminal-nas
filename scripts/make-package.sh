@@ -27,5 +27,6 @@ tar --owner=0 --group=0 --numeric-owner -czf "$OUT" -C "$TMP" \
 
 echo "package: $OUT"
 tar -tzf "$OUT"
-sha256sum "$OUT" > "$OUT.sha256"
-cat "$OUT.sha256"
+NAME=$(basename "$OUT")
+( cd "$ROOT/dist" && sha256sum "$NAME" > "$NAME.sha256" )
+cat "$ROOT/dist/$NAME.sha256"
