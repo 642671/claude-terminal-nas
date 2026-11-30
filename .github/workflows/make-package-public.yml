@@ -1,0 +1,29 @@
+name: make-package-public
+
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+
+jobs:
+  make-public:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Show current visibility
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -i "/users/642671/packages/container/claude-terminal-nas"
+
+      - name: Patch via users endpoint
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -i --method PATCH "/users/642671/packages/container/claude-terminal-nas" -f visibility=public
+
+      - name: Patch via user endpoint
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -i --method PATCH "/user/packages/container/claude-terminal-nas" -f visibility=public
