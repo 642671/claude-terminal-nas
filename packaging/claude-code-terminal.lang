@@ -1,0 +1,183 @@
+[en-us]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use `docker exec -it claude-code-terminal claude`. No Anthropic account login and no extra proxy are required. Conversations, settings and the terminal password are stored under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, chat workspace with streaming, history, tool-call details, per-message model and effort selection, context usage, web terminal, and SSH entry. Runs as a non-root user; API key is stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; put it behind HTTPS before exposing it to the internet."
+
+[zh-cn]
+name         = "Claude Code 终端"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "在 NAS 上直接运行 Claude Code，只填自己的模型地址、API Key 和模型名即可使用。主界面是带流式输出、历史记录和工具调用详情的聊天工作台，也可以打开网页终端或执行 docker exec -it claude-code-terminal claude。不使用 Anthropic 官方登录，也不需要额外开代理。会话、设置和访问密码都存在 /data，重启不丢。"
+release_note = "1. 首个版本：Claude Code 2.1.332；聊天工作台支持流式输出、历史记录、工具调用折叠、逐消息切换模型与思考强度、上下文用量；保留网页终端和 SSH 入口。容器非 root 运行，Key 以 600 权限存储并全程脱敏。"
+important    = "只使用你自己填写的模型地址，没有任何 Anthropic 官方登录入口。首次打开请填写模型地址、API Key、模型名。网页终端访问密码会显示在首次设置页，并保存在 /data/.access_password。默认 HTTP，暴露到公网前请自行加 HTTPS。"
+
+[zh-hk]
+name         = "Claude Code 終端"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "在 NAS 上直接執行 Claude Code，只需填寫自己的模型位址、API Key 和模型名稱。主介面是支援串流輸出、歷史記錄和工具呼叫詳情的聊天工作台，亦可使用網頁終端或 docker exec -it claude-code-terminal claude。不使用 Anthropic 官方登入，亦不需額外代理。"
+release_note = "1. 首個版本：Claude Code 2.1.332；聊天工作台、串流輸出、歷史記錄、工具呼叫、逐訊息模型與思考強度、上下文用量、網頁終端與 SSH 入口。容器以非 root 執行，Key 以 600 權限儲存並全程脫敏。"
+important    = "只使用你填寫的模型位址，沒有 Anthropic 官方登入入口。首次開啟請填寫模型位址、API Key、模型名稱。網頁終端密碼顯示於首次設定頁，並保存在 /data/.access_password。預設 HTTP，對外開放前請加 HTTPS。"
+
+[fr-fr]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[de-de]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[it-it]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[es-es]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[hu-hu]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[ja-jp]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[ko-kr]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[pl-pl]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[ru-ru]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[tr-tr]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[pt-pt]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[ar-sa]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[cs-cz]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[he-il]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[id-id]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[nb-no]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[nl-nl]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[sv-se]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[th-th]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."
+
+[vi-vn]
+name         = "Claude Code Terminal"
+auth         = "Milo"
+version      = "1.0.0"
+descript     = "Run Claude Code directly on your NAS with your own model endpoint. Fill in the Base URL, API Key and model name once, then chat in the browser or use docker exec -it claude-code-terminal claude. No Anthropic login and no extra proxy. Conversations, settings and the terminal password live under /data and survive restarts."
+release_note = "1. First release: Claude Code 2.1.332, streaming chat workspace, history, tool-call details, per-message model and effort selection, context usage, web terminal and SSH entry. Non-root container; API key stored with mode 600 and masked everywhere."
+important    = "Only your own model endpoint is used; there is no Anthropic official login path. Fill in Base URL, API Key and model name on first open. The terminal password is shown on the setup page and stored in /data/.access_password. Plain HTTP by default; add HTTPS before exposing it to the internet."

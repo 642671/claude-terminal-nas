@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="color-scheme" content="dark">
+  <title>Claude Code 终端</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=1.3.1">
+</head>
+<body>
+  <div id="boot" class="boot"><span class="spinner"></span> 正在启动…</div>
+
+  <section id="setup" class="screen hidden">
+    <div class="card setup-card">
+      <div class="brand">
+        <img src="/logo.svg" alt="" class="brand-logo">
+        <div>
+          <h1>Claude Code 终端</h1>
+          <p>填一个你自己的模型，就能在 NAS 上直接使用 Claude Code</p>
+        </div>
+      </div>
+      <div class="notice">不走 Anthropic 官方登录，也不需要额外开代理。保存后立即生效。</div>
+      <form id="setup-form" autocomplete="off">
+        <label class="field">
+          <span>模型地址（Base URL）</span>
+          <input name="base_url" type="url" required placeholder="https://api.example.com" spellcheck="false">
+          <small>填写到域名即可；程序会自动拼 /v1/messages。带 /v1 也能自动纠正。</small>
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <input name="api_key" type="password" required placeholder="sk-..." spellcheck="false">
+          <small>只保存在 NAS 的 /data 数据卷里（权限 600），网页和日志只显示脱敏值。</small>
+        </label>
+        <label class="field">
+          <span>模型名</span>
+          <input name="model" type="text" required placeholder="claude-sonnet-4-5" spellcheck="false">
+        </label>
+        <details class="advanced">
+          <summary>高级：协议风格</summary>
+          <label class="field">
+            <span>协议风格</span>
+            <div class="cselect" id="setup-style" data-name="style"></div>
+          </label>
+        </details>
+        <button class="primary" type="submit" id="setup-submit">保存并开始使用</button>
+        <p class="error" id="setup-error"></p>
+      </form>
+      <div class="password-reveal">
+        <div>
+          <span>网页终端访问密码</span>
+          <code id="setup-password">…</code>
+        </div>
+        <button class="ghost" type="button" data-copy-target="setup-password">复制</button>
+      </div>
+      <p class="hint">请记下这个密码，登录网页终端和修改设置时要用。忘记可执行：<code>docker exec claude-code-terminal cat /data/.access_password</code></p>
+    </div>
+  </section>
+
+  <section id="login" class="screen hidden">
+    <div class="card login-card">
+      <div class="brand">
+        <img src="/logo.svg" alt="" class="brand-logo">
+        <div>
+          <h1>Claude Code 终端</h1>
+          <p>用访问密码进入你的工作台</p>
+        </div>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <label class="field">
+          <span>访问密码</span>
+          <input name="password" type="password" required autofocus spellcheck="false">
+        </label>
+        <button class="primary" type="submit">进入</button>
+        <p class="error" id="login-error"></p>
+      </form>
+      <p class="hint">忘记密码：<code>docker exec claude-code-terminal cat /data/.access_password</code></p>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-head">
+        <button class="new-chat" id="new-chat"><span>＋</span> 新对话</button>
+        <button class="icon-btn" id="collapse-sidebar" title="收起侧栏">«</button>
+      </div>
+      <div class="side-scroll">
+        <div class="side-block">
+          <div class="side-label-row"><span>工作区</span><button class="mini-add" id="new-workspace" title="新建工作区">＋</button></div>
+          <div class="workspace-list" id="workspace-list"></div>
+        </div>
+        <div class="side-block">
+          <div class="side-label-row"><span>我的 Bot</span><button class="mini-add" id="new-bot" title="新建 Bot">＋</button></div>
+          <div class="bot-list" id="bot-list"></div>
+        </div>
+        <div class="side-block">
+          <div class="side-label-row"><span>历史记录</span>
+            <div class="cselect sort-select" id="sort-select" title="排序方式"></div>
+          </div>
+          <div class="conv-list" id="conv-list"></div>
+          <div class="archived-block">
+            <button class="archive-toggle" id="archive-toggle" type="button" aria-expanded="false">
+              <span>已归档</span><span class="archive-count" id="archive-count">0</span><i class="caret">▾</i>
+            </button>
+            <div class="conv-list archived-list" id="archived-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-foot">
+        <button class="side-action" id="open-settings"><span>⚙</span> 模型设置</button>
+        <button class="side-action" id="open-terminal"><span>⌨</span> 高级：终端</button>
+        <button class="side-action" id="logout"><span>⎋</span> 退出登录</button>
+        <div class="side-version" id="side-version"></div>
+      </div>
+    </aside>
+    <div id="overlay" class="overlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" title="会话列表">☰</button>
+        <div class="topbar-title">
+          <div id="conv-title">新对话</div>
+          <div class="topbar-sub" id="conv-sub"></div>
+        </div>
+        <div class="topbar-right">
+          <button class="pill bot-pill" id="bot-pill" type="button" title="切换 Bot">无 Bot</button>
+          <span class="pill" id="model-pill">—</span>
+          <button class="icon-btn" id="mobile-new" title="新对话">＋</button>
+        </div>
+        <div class="bot-menu hidden" id="bot-menu"></div>
+      </header>
+
+      <div class="run-banner hidden" id="run-banner">
+        <span class="run-pulse"></span><b>执行中</b><span id="run-timer">00:00</span>
+        <button class="stop small" id="run-stop" type="button">停止</button>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="empty-state" id="empty-state">
+        <img src="/logo.svg" alt="" class="empty-logo">
+        <h2>开始一段新对话</h2>
+        <p>直接输入问题，或让 Claude 读取当前工作区里的文件、执行命令。</p>
+        <div class="suggestions">
+          <button data-suggest="帮我看看 /data/workspace 里有什么，并总结一下">看看工作目录</button>
+          <button data-suggest="写一个 Python 脚本，统计当前目录下每种文件的数量">写个小脚本</button>
+          <button data-suggest="用一句话解释什么是 Docker 数据卷">解释一个概念</button>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="ctxbar" id="ctxbar" title="当前对话上下文用量">
+          <div class="ctxbar-fill" id="ctxbar-fill"></div>
+          <div class="ctxbar-text" id="ctxbar-text">上下文 —</div>
+        </div>
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="给 Claude 发消息…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <div class="composer-foot">
+            <div class="selectors">
+              <div class="mini-select picker" id="model-picker">
+                <span>模型</span>
+                <button class="picker-btn" id="model-trigger" type="button" aria-haspopup="listbox"><b id="model-label">未配置</b><i class="caret">▾</i></button>
+                <div class="picker-menu model-panel" id="model-menu" role="listbox">
+                  <div class="cs-search"><input id="model-search" type="search" placeholder="搜索模型…" autocomplete="off"></div>
+                  <div class="model-groups" id="model-groups"></div>
+                  <button class="model-config" id="model-config-open" type="button">配置自定义模型…</button>
+                </div>
+              </div>
+              <div class="mini-select picker" id="effort-picker">
+                <span>思考</span>
+                <button class="picker-btn" id="effort-trigger" type="button" aria-haspopup="listbox"><b id="effort-label">中</b><i class="caret">▾</i></button>
+                <div class="picker-menu effort-panel" id="effort-menu" role="listbox"></div>
+              </div>
+            </div>
+            <div class="send-group">
+              <button class="stop hidden" id="stop-btn" type="button">停止</button>
+              <button class="send" id="send-btn" type="button">发送 <span class="kbd">↵</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-hint" id="composer-hint">模型与思考强度从下一条消息生效</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="models-modal">
+    <div class="modal-card wide">
+      <div class="modal-head"><h3>模型设置</h3><button class="icon-btn" data-close="models-modal">✕</button></div>
+      <div class="models-toolbar">
+        <p class="hint">供给方就是模型来源。会话里可随时切换，只影响之后的消息。</p>
+        <button class="primary small" id="provider-add" type="button">＋ 新增供给方</button>
+      </div>
+      <div id="provider-list" class="provider-list"></div>
+      <div class="divider"></div>
+      <div class="password-reveal">
+        <div><span>网页终端访问密码</span><code id="settings-password">…</code></div>
+        <button class="ghost" type="button" data-copy-target="settings-password">复制</button>
+      </div>
+      <p class="hint">API Key 只保存在 <code>/data</code>（600），网页与日志仅显示 <code>sk-****7890</code> 形式的脱敏值。SSH 入口：<code>docker exec -it claude-code-terminal claude</code></p>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="provider-modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="provider-modal-title">新增供给方</h3><button class="icon-btn" data-close="provider-modal">✕</button></div>
+      <form id="provider-form" autocomplete="off">
+        <input type="hidden" name="id">
+        <label class="field"><span>名称</span><input name="name" type="text" required maxlength="60" placeholder="例如：团队网关" spellcheck="false"></label>
+        <label class="field"><span>供给方类型</span><div class="cselect" id="provider-type" data-name="type"></div></label>
+        <label class="field"><span>接口地址</span><input name="base_url" type="url" required placeholder="https://api.example.com" spellcheck="false"></label>
+        <label class="field"><span>API Key</span>
+          <span class="key-input"><input name="api_key" type="password" placeholder="sk-..." spellcheck="false"><button class="eye" id="provider-eye" type="button" title="显示/隐藏">显示</button></span>
+        </label>
+        <label class="field"><span>模型名（可填多个，每行一个）</span><textarea name="models" rows="3" placeholder="claude-sonnet-4-5&#10;claude-opus-4-1" spellcheck="false"></textarea></label>
+        <div class="modal-actions">
+          <button class="ghost" type="button" id="provider-test">测试连接</button>
+          <button class="ghost" type="button" data-close="provider-modal">取消</button>
+          <button class="primary" type="submit" id="provider-submit">保存</button>
+        </div>
+        <p class="hint" id="provider-test-result"></p>
+        <p class="error" id="provider-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="move-modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>移动到工作区</h3><button class="icon-btn" data-close="move-modal">✕</button></div>
+      <div class="field"><span>目标工作区</span><div class="cselect" id="move-workspace"></div></div>
+      <p class="hint">只改变后续对话的运行目录，历史消息保留，并会在会话里留一条提示。</p>
+      <div class="modal-actions">
+        <button class="ghost" type="button" data-close="move-modal">取消</button>
+        <button class="primary" type="button" id="move-confirm">移动</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="terminal-modal">
+    <div class="modal-card terminal-card">
+      <div class="modal-head">
+        <h3>高级 · 网页终端</h3>
+        <div class="terminal-actions"><a href="/ttyd/" target="_blank" rel="noopener">新窗口打开</a><button class="icon-btn" data-close="terminal-modal">✕</button></div>
+      </div>
+      <iframe id="terminal-frame" title="Claude Code 终端"></iframe>
+      <p class="hint">这里是可以直接敲命令的完整终端；关闭窗口不会中断已保存的对话历史。</p>
+    </div>
+  </div>
+
+
+  <div class="modal hidden" id="workspace-modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="workspace-modal-title">新建工作区</h3><button class="icon-btn" data-close="workspace-modal">✕</button></div>
+      <form id="workspace-form" autocomplete="off">
+        <input type="hidden" name="id">
+        <label class="field"><span>工作区名字</span><input name="name" type="text" required maxlength="60" placeholder="例如：我的项目" spellcheck="false"></label>
+        <label class="field" id="workspace-git-field"><span>Git 地址（可选）</span><input name="git_url" type="text" placeholder="https://github.com/user/repo.git" spellcheck="false"></label>
+        <p class="hint" id="workspace-git-hint">填了会 clone 到 <code>/data/workspaces/&lt;slug&gt;</code>；不填就建空目录。</p>
+        <div class="modal-actions">
+          <button class="ghost" type="button" data-close="workspace-modal">取消</button>
+          <button class="primary" type="submit" id="workspace-submit">创建</button>
+        </div>
+        <p class="error" id="workspace-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="bot-create-modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>新建 Bot</h3><button class="icon-btn" data-close="bot-create-modal">✕</button></div>
+      <form id="bot-create-form" autocomplete="off">
+        <div class="field"><span>选一个模板开始</span><div class="template-wall" id="bot-templates"></div></div>
+        <label class="field"><span>名字</span><input name="name" type="text" required maxlength="60" placeholder="例如：小码" spellcheck="false"></label>
+        <label class="field"><span>头像色</span><input name="color" type="color" value="#5B8CFF"></label>
+        <label class="field"><span>系统指令（SOUL.md，可修改）</span><textarea name="soul" rows="3" placeholder="这个 Bot 的身份、语气和做事方式" spellcheck="false"></textarea></label>
+        <label class="field"><span>默认工作区</span><div class="cselect" id="bot-create-workspace" data-name="default_workspace_id"></div></label>
+        <div class="two-fields">
+          <label class="field"><span>默认模型（可留空）</span><input name="default_model" type="text" list="model-datalist" spellcheck="false"></label>
+          <label class="field"><span>默认思考强度</span><div class="cselect" id="bot-create-effort" data-name="default_effort"></div></label>
+        </div>
+        <datalist id="model-datalist"></datalist>
+        <p class="hint">创建后会自动生成 <code>SOUL.md</code> / <code>AGENTS.md</code> / <code>MEMORY.md</code>，可以随时编辑。</p>
+        <div class="modal-actions">
+          <button class="ghost" type="button" data-close="bot-create-modal">取消</button>
+          <button class="primary" type="submit" id="bot-create-submit">创建</button>
+        </div>
+        <p class="error" id="bot-create-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="bot-modal">
+    <div class="modal-card bot-card">
+      <div class="modal-head">
+        <div class="bot-head"><span class="bot-dot" id="bot-modal-dot"></span><h3 id="bot-modal-name">Bot</h3></div>
+        <button class="icon-btn" data-close="bot-modal">✕</button>
+      </div>
+      <div class="bot-tabs">
+        <button type="button" data-bot-tab="chat" class="active">会话</button>
+        <button type="button" data-bot-tab="files">指令文件</button>
+        <button type="button" data-bot-tab="settings">设置</button>
+        <button type="button" data-bot-tab="workspaces">工作区</button>
+      </div>
+      <div class="bot-tab" id="bot-tab-chat">
+        <div class="bot-toolbar">
+          <span>在</span><div class="cselect" id="bot-new-workspace"></div><span>新建会话</span>
+          <button class="primary small" type="button" id="bot-new-chat">新建</button>
+        </div>
+        <div id="bot-conv-groups" class="bot-conv-groups"></div>
+      </div>
+      <div class="bot-tab hidden" id="bot-tab-files">
+        <div class="file-tabs">
+          <button type="button" data-bot-file="SOUL.md" class="active">SOUL.md</button>
+          <button type="button" data-bot-file="AGENTS.md">AGENTS.md</button>
+          <button type="button" data-bot-file="MEMORY.md">MEMORY.md</button>
+        </div>
+        <textarea id="bot-file-editor" spellcheck="false" placeholder="……"></textarea>
+        <div class="file-actions"><button class="primary small" type="button" id="bot-file-save">保存文件</button><span class="hint" id="bot-file-status"></span></div>
+        <div class="file-actions">
+          <button class="ghost small" type="button" id="bot-file-copy">复制当前文件</button>
+          <button class="ghost small" type="button" id="bot-file-export">导出全部指令</button>
+        </div>
+        <p class="hint">这些文件每轮对话都会注入；Bot 也可以用文件工具自己改写 MEMORY.md。</p>
+      </div>
+      <div class="bot-tab hidden" id="bot-tab-settings">
+        <form id="bot-settings-form" autocomplete="off">
+          <label class="field"><span>名字</span><input name="name" type="text" required maxlength="60"></label>
+          <label class="field"><span>头像色</span><input name="color" type="color"></label>
+          <div class="two-fields">
+            <label class="field"><span>默认模型</span><input name="default_model" type="text" list="model-datalist" spellcheck="false"></label>
+            <label class="field"><span>默认思考强度</span><div class="cselect" id="bot-settings-effort" data-name="default_effort"></div></label>
+          </div>
+          <label class="field"><span>默认工作区</span><div class="cselect" id="bot-settings-workspace" data-name="default_workspace_id"></div></label>
+          <div class="modal-actions">
+            <button class="danger" type="button" id="bot-delete">删除 Bot</button>
+            <button class="primary" type="submit">保存</button>
+          </div>
+          <p class="hint">删除 Bot 时，它名下的会话会保留并标成「无 Bot」。</p>
+          <p class="error" id="bot-settings-error"></p>
+        </form>
+      </div>
+      <div class="bot-tab hidden" id="bot-tab-workspaces">
+        <div class="bot-toolbar"><span>Bot 可以管理所有工作区</span><button class="primary small" type="button" id="bot-ws-new">＋ 新建工作区</button></div>
+        <div id="bot-ws-list" class="bot-ws-list"></div>
+        <p class="hint">删除工作区时，里面的会话会先归档到另一个工作区，再删除目录；需要二次确认。</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js?v=1.3.0"></script>
+</body>
+</html>

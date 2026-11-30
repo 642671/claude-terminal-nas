@@ -1,0 +1,8 @@
+vendor/claude-linux-arm64
+vendor/ttyd-arm64
+data/app.db
+data/app.db-*
+data/home
+data/workspace
+dist
+*.log

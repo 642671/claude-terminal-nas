@@ -1,0 +1,25 @@
+const { chromium } = require('playwright');
+const path = require('path');
+(async()=>{
+const b=await chromium.launch({channel:'msedge',headless:true});
+const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2,locale:'zh-CN'});
+const p=await c.newPage();
+await p.goto('http://10.18.15.157:19180',{waitUntil:'networkidle'});
+await p.fill('#login-form input[name="password"]',process.env.CC_PASS);
+await p.click('#login-form button[type="submit"]');
+await p.waitForSelector('#app:not(.hidden)');
+await p.addStyleTag({content:'*{animation:none!important;transition:none!important}'});
+await p.waitForTimeout(800);
+await p.click('#new-chat'); await p.waitForTimeout(500);
+await p.fill('#input','慢速回复，顺便写一段 Python 代码示例');
+await p.click('#send-btn');
+await p.waitForTimeout(2400);
+await p.locator('.side-scroll').evaluate(el=>{el.scrollTop=0;});
+await p.waitForTimeout(600);
+await p.screenshot({path:path.resolve('.shots','p5','p5-04-running.png')});
+console.log('shot running');
+await p.click('#run-stop'); await p.waitForTimeout(2500);
+const id=await p.evaluate(()=>{const x=document.querySelector('.conv-item.active');return x&&x.dataset.id});
+console.log('conv',id);
+await b.close();
+})().catch(e=>{console.error(e);process.exit(1)});

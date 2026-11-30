@@ -1,0 +1,83 @@
+name: build-and-push
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/claude-terminal-nas
+  VERSION: "1.0.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned Claude/ttyd binaries
+        run: bash scripts/fetch-vendor.sh
+
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci --omit=dev
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build amd64 image
+        run: |
+          chmod 0755 app/entrypoint.sh app/claude-wrapper.sh vendor/claude-linux-* vendor/ttyd-*
+          docker build --build-arg ARCH=amd64 -t "$IMAGE:1.0.0-amd64" .
+
+      - name: Build arm64 image (cross-assembled, no qemu)
+        run: |
+          bash scripts/build-arm64.sh 1.0.0
+          docker tag claude-code-terminal:1.0.0-aarch64 "$IMAGE:1.0.0-arm64"
+
+      - name: Push per-architecture images
+        run: |
+          docker push "$IMAGE:1.0.0-amd64"
+          docker push "$IMAGE:1.0.0-arm64"
+
+      - name: Publish multi-arch tag
+        run: |
+          docker manifest create "$IMAGE:1.0.0" \
+            --amend "$IMAGE:1.0.0-amd64" \
+            --amend "$IMAGE:1.0.0-arm64"
+          docker manifest annotate "$IMAGE:1.0.0" "$IMAGE:1.0.0-amd64" --os linux --arch amd64
+          docker manifest annotate "$IMAGE:1.0.0" "$IMAGE:1.0.0-arm64" --os linux --arch arm64
+          docker manifest push "$IMAGE:1.0.0"
+          docker manifest inspect "$IMAGE:1.0.0"
+
+      - name: Build TOS app packages
+        run: |
+          bash scripts/make-package.sh x86_64 1.0.0
+          bash scripts/make-package.sh aarch64 1.0.0
+          sha256sum dist/*.tar.gz
+
+      - name: Upload app packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-terminal-packages
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          retention-days: 30
+
+      - name: Make GHCR package public
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PATCH "/user/packages/container/claude-terminal-nas" \
+            -f visibility=public

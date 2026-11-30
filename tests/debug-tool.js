@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true});
+ const c=await b.newContext({viewport:{width:1440,height:900},locale:'zh-CN'});
+ const p=await c.newPage();
+ p.on('pageerror',e=>console.log('PAGEERROR',e.message,e.stack));
+ await p.goto('http://10.18.15.157:19180',{waitUntil:'networkidle'});
+ await p.fill('#login-form input[name=password]',process.env.CC_PASS);
+ await p.click('#login-form button[type=submit]');
+ await p.waitForSelector('#app:not(.hidden)');
+ await p.waitForTimeout(800);
+ const demo=JSON.parse(require('fs').readFileSync('.shots/demo.json','utf8'));
+ console.log('click tool',demo.tool);
+ await p.locator('.conv-item[data-id="'+demo.tool+'"]').click();
+ await p.waitForTimeout(1200);
+ console.log('title',await p.locator('#conv-title').innerText());
+ console.log('toast',await p.locator('#toast').innerText().catch(()=>''));
+ console.log('msgs',await p.locator('.msg').count());
+ console.log('first', (await p.locator('.msg').first().innerText().catch(()=>'')).slice(0,120));
+ await p.screenshot({path:'.shots/p4/debug-tool.png'});
+ await b.close();
+})().catch(e=>{console.error('FATAL',e);process.exit(1)});

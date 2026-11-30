@@ -1,0 +1,40 @@
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path');
+const BASE = 'http://10.18.15.157:19180';
+const PASS = process.env.CC_PASS || '';
+(async () => {
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'zh-CN' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text()); });
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  if (await page.locator('#login').isVisible().catch(() => false)) {
+    await page.fill('#login-form input[name="password"]', PASS);
+    await page.click('#login-form button[type="submit"]');
+    await page.waitForSelector('#app:not(.hidden)', { timeout: 15000 });
+  }
+  await page.waitForTimeout(1500);
+  console.log('selects', await page.locator('select').count());
+  console.log('model label', await page.locator('#model-label').textContent());
+  console.log('conv count', await page.locator('.conv-item').count());
+  await page.screenshot({ path: path.resolve('.shots', 'p5-smoke-main.png'), fullPage: false });
+  await page.click('#model-trigger'); await page.waitForTimeout(400);
+  console.log('model groups', await page.locator('.model-group').count(), 'options', await page.locator('.model-option').count());
+  await page.screenshot({ path: path.resolve('.shots', 'p5-smoke-models.png') });
+  await page.keyboard.press('Escape');
+  await page.click('#effort-trigger'); await page.waitForTimeout(300);
+  console.log('effort options', await page.locator('#effort-menu .cs-option').count());
+  await page.keyboard.press('Escape');
+  await page.click('#open-settings'); await page.waitForTimeout(800);
+  console.log('providers', await page.locator('.provider-card').count());
+  await page.screenshot({ path: path.resolve('.shots', 'p5-smoke-providers.png') });
+  await page.locator('#models-modal [data-close="models-modal"]').click();
+  await page.click('#new-bot'); await page.waitForTimeout(300);
+  console.log('templates', await page.locator('.template-card').count());
+  await page.screenshot({ path: path.resolve('.shots', 'p5-smoke-bots.png') });
+  console.log('ERRORS', JSON.stringify(errors, null, 1));
+  await browser.close();
+})().catch((e) => { console.error('FATAL', e); process.exit(2); });
