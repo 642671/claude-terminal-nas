@@ -79,5 +79,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api --method PATCH "/user/packages/container/claude-terminal-nas" \
+          gh api --method PATCH "/users/642671/packages/container/claude-terminal-nas" \
             -f visibility=public

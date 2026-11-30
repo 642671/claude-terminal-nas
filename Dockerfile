@@ -1,5 +1,8 @@
 FROM node:22-bookworm-slim
 
+LABEL org.opencontainers.image.source="https://github.com/642671/claude-terminal-nas"
+LABEL org.opencontainers.image.description="Claude Code terminal for TOS 7"
+
 # ARCH is amd64 or arm64. The final stage deliberately has no RUN instruction:
 # the aarch64 image is assembled on an x86 build host from the arm64 base image
 # and pre-fetched binaries, without qemu emulation.

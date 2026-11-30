@@ -22,6 +22,8 @@ docker cp vendor/ttyd-arm64 "$CID":/usr/local/bin/ttyd
 docker cp app/claude-wrapper.sh "$CID":/usr/local/bin/claude
 
 docker commit \
+  --change 'LABEL org.opencontainers.image.source=https://github.com/642671/claude-terminal-nas' \
+  --change 'LABEL org.opencontainers.image.description=Claude Code terminal for TOS 7' \
   --change 'ENV NODE_NO_WARNINGS=1' \
   --change 'ENV TZ=Asia/Shanghai' \
   --change 'ENV HOME=/data/home' \
